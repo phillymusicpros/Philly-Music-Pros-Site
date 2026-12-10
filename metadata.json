@@ -1,0 +1,6 @@
+{
+  "name": "Philly Music Pros",
+  "description": "Momentous Music. For Life's Defining Moments. Classically-trained string ensembles, brass quintets, and vocalists for Philadelphia weddings, galas, and sacred services.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
