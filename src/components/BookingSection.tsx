@@ -898,7 +898,7 @@ export function BookingSection({
                       </div>
                     </div>
 
-                    <p className="text-[11px] text-[#B8ACA2] leading-relaxed">
+                    <p className="text-[13px] text-[#B8ACA2] leading-relaxed">
                       Each added singer adds +$190 (1st hr) and +$125/hr (additional hours). Repertoire is curated from
                       unaccompanied works splitting to at most 8 parts.
                     </p>
@@ -906,7 +906,7 @@ export function BookingSection({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                       {Array.from({ length: largerVocalSingerCount }).map((_, idx) => (
                         <div key={idx} className="flex items-center gap-2">
-                          <span className="text-[11px] text-[#8E8278] tabular-nums w-14 shrink-0">
+                          <span className="text-[13px] text-[#8E8278] tabular-nums w-14 shrink-0">
                             Singer {idx + 1}
                           </span>
                           <select
@@ -1203,7 +1203,7 @@ export function BookingSection({
                             ) : (
                               <p className="text-xs font-medium text-[#FAF8F5] truncate">{inst.name}</p>
                             )}
-                            <p className="text-[11px] text-[#B8ACA2] truncate">
+                            <p className="text-[13px] text-[#B8ACA2] truncate">
                               {inst.category}
                               {inst.cartageFee > 0 ? (
                                 <span className="text-[#E29B4B] tabular-nums">
@@ -1269,7 +1269,7 @@ export function BookingSection({
                 ))}
               </div>
 
-              <div className="mt-2.5 space-y-2 text-[11px] text-[#B8ACA2] leading-relaxed">
+              <div className="mt-2.5 space-y-2 text-[13px] text-[#B8ACA2] leading-relaxed">
                 <p>
                   <strong className="text-[#C9BEB4]">Mandated Performance Breaks:</strong> Breaks are mandated
                   differently for instrumentalists (
@@ -1296,7 +1296,7 @@ export function BookingSection({
                   <button
                     type="button"
                     onClick={() => setActiveBreakPopup('instrumentalists')}
-                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#E29B4B] hover:text-[#FAF8F5] underline underline-offset-2 text-left"
+                    className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#E29B4B] hover:text-[#FAF8F5] underline underline-offset-2 text-left"
                   >
                     <Clock className="w-3 h-3 shrink-0" aria-hidden="true" />
                     View mandated breaks for instrumentalists (AFM Local 77-274)
@@ -1304,7 +1304,7 @@ export function BookingSection({
                   <button
                     type="button"
                     onClick={() => setActiveBreakPopup('singers')}
-                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#E29B4B] hover:text-[#FAF8F5] underline underline-offset-2 text-left"
+                    className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#E29B4B] hover:text-[#FAF8F5] underline underline-offset-2 text-left"
                   >
                     <Clock className="w-3 h-3 shrink-0" aria-hidden="true" />
                     View mandated breaks for singers (AGMA)
@@ -1413,7 +1413,7 @@ export function BookingSection({
               {showUnionCartageGuide && (
                 <div className="mt-3 p-3.5 rounded-lg bg-[#090707] border border-[#C87D32]/25 text-xs text-[#C9BEB4] space-y-2 leading-relaxed">
                   <p>{CARTAGE_POLICY_SUMMARY}</p>
-                  <div className="grid grid-cols-1 gap-1 pt-1 text-[11px] text-[#E29B4B] tabular-nums">
+                  <div className="grid grid-cols-1 gap-1 pt-1 text-[13px] text-[#E29B4B] tabular-nums">
                     <span>· Concert Harp: +$100</span>
                     <span>· Timpani (First 2 Drums): +$70 (+$20 add’l drum)</span>
                     <span>· Portable Digital Keyboard ($25) + Amplifier ($25): +$50</span>
@@ -1697,7 +1697,7 @@ export function BookingSection({
                         Attached Program Selections ({shortlist.length})
                       </p>
                       {!noticeEval.allowCustomProgramSubmission && eventDate && (
-                        <span className="text-[11px] text-[#E29B4B]">
+                        <span className="text-[13px] text-[#E29B4B]">
                           Shared as inspiration · PMP &amp; Ensemble curate final program
                         </span>
                       )}
@@ -2059,7 +2059,7 @@ export function BookingSection({
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                         <span className="font-display text-lg font-semibold text-[#FAF8F5]">{item.label}</span>
                         {isCurrentDuration && (
-                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#E29B4B]">
+                          <span className="text-[13px] font-semibold uppercase tracking-wider text-[#E29B4B]">
                             Selected Duration
                           </span>
                         )}
@@ -2067,7 +2067,7 @@ export function BookingSection({
                       <p className="text-xs sm:text-sm text-[#FAF8F5]/90 leading-relaxed">
                         {item.afmInstrumentalBreak}
                       </p>
-                      <p className="text-[11px] text-[#B8ACA2] mt-2">
+                      <p className="text-[13px] text-[#B8ACA2] mt-2">
                         <strong className="text-[#C9BEB4]">Typical Event Pacing:</strong> {item.typicalPacingExample}
                       </p>
                     </div>
@@ -2169,13 +2169,13 @@ export function BookingSection({
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                         <span className="font-display text-lg font-semibold text-[#FAF8F5]">{item.label}</span>
                         {isCurrentDuration && (
-                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#E29B4B]">
+                          <span className="text-[13px] font-semibold uppercase tracking-wider text-[#E29B4B]">
                             Selected Duration
                           </span>
                         )}
                       </div>
                       <p className="text-xs sm:text-sm text-[#FAF8F5]/90 leading-relaxed">{item.agmaVocalBreak}</p>
-                      <p className="text-[11px] text-[#B8ACA2] mt-2">
+                      <p className="text-[13px] text-[#B8ACA2] mt-2">
                         <strong className="text-[#C9BEB4]">Typical Event Pacing:</strong> {item.typicalPacingExample}
                       </p>
                     </div>

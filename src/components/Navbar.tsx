@@ -43,27 +43,30 @@ export function Navbar({ activePage, onNavigatePage, shortlistCount }: NavbarPro
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-2 flex items-center justify-between gap-6">
+      <div className="max-w-[1440px] mx-auto px-4 lg:px-6 py-2 flex items-center justify-between gap-3 lg:gap-5">
         {/* Zone 1: Upper-left Larger Official Logo above Brand Wordmark */}
         <a
           href="#top"
           onClick={(e) => handleSectionLink(e, 'top')}
           className="inline-flex flex-col items-center text-center gap-0.5 text-[#FAF8F5] hover:text-[#E29B4B] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] rounded py-0.5"
         >
-          <span className="h-[78px] w-[156px] overflow-hidden flex items-center justify-center shrink-0">
+          <span className="h-[72px] w-[144px] xl:h-[78px] xl:w-[154px] overflow-hidden flex items-center justify-center shrink-0">
             <img
               src="/assets/aistudio/Philly_Music_Pros_logo_black_background_742652a4.png"
               alt="Philly Music Pros LLC official logo"
               className="w-full h-full object-contain scale-[1.48] mix-blend-lighten"
             />
           </span>
-          <span className="font-display text-sm sm:text-base font-semibold tracking-[0.05em] leading-none">
+          <span className="font-display text-sm sm:text-base font-semibold tracking-[0.04em] leading-none">
             Philly Music Pros
           </span>
         </a>
 
-        {/* Zone 2: 5 concise single-line navigation links */}
-        <nav aria-label="Primary" className="hidden md:flex items-center gap-7 text-sm font-medium text-[#B8ACA2]">
+        {/* Zone 2: 5 concise single-line navigation links (5+ font sizes larger, fitted cleanly across top) */}
+        <nav
+          aria-label="Primary"
+          className="hidden md:flex items-center md:gap-3.5 lg:gap-5 xl:gap-6 2xl:gap-8 text-[18px] lg:text-[22px] xl:text-[26px] 2xl:text-[28px] leading-tight font-medium text-[#B8ACA2]"
+        >
           <a
             href="#ensembles"
             onClick={(e) => handleSectionLink(e, 'ensembles')}
@@ -133,21 +136,21 @@ export function Navbar({ activePage, onNavigatePage, shortlistCount }: NavbarPro
             <a
               href="#ensembles"
               onClick={(e) => handleSectionLink(e, 'ensembles')}
-              className="py-2.5 text-base font-medium text-[#FAF8F5] hover:text-[#E29B4B] border-b border-[#C87D32]/10"
+              className="py-2.5 text-xl font-medium text-[#FAF8F5] hover:text-[#E29B4B] border-b border-[#C87D32]/10"
             >
               Ensembles
             </a>
             <a
               href="#repertoire"
               onClick={(e) => handleSectionLink(e, 'repertoire')}
-              className="py-2.5 text-base font-medium text-[#FAF8F5] hover:text-[#E29B4B] border-b border-[#C87D32]/10"
+              className="py-2.5 text-xl font-medium text-[#FAF8F5] hover:text-[#E29B4B] border-b border-[#C87D32]/10"
             >
               {shortlistCount > 0 ? `Repertoire (${shortlistCount})` : 'Repertoire'}
             </a>
             <a
               href="#roster"
               onClick={handleRosterClick}
-              className={`py-2.5 text-base font-medium border-b border-[#C87D32]/10 ${
+              className={`py-2.5 text-xl font-medium border-b border-[#C87D32]/10 ${
                 activePage === 'roster' ? 'text-[#E29B4B]' : 'text-[#FAF8F5] hover:text-[#E29B4B]'
               }`}
             >
@@ -156,21 +159,21 @@ export function Navbar({ activePage, onNavigatePage, shortlistCount }: NavbarPro
             <a
               href="#events"
               onClick={(e) => handleSectionLink(e, 'events')}
-              className="py-2.5 text-base font-medium text-[#FAF8F5] hover:text-[#E29B4B] border-b border-[#C87D32]/10"
+              className="py-2.5 text-xl font-medium text-[#FAF8F5] hover:text-[#E29B4B] border-b border-[#C87D32]/10"
             >
               Occasions
             </a>
             <a
               href="#faq"
               onClick={(e) => handleSectionLink(e, 'faq')}
-              className="py-2.5 text-base font-medium text-[#FAF8F5] hover:text-[#E29B4B] border-b border-[#C87D32]/10"
+              className="py-2.5 text-xl font-medium text-[#FAF8F5] hover:text-[#E29B4B] border-b border-[#C87D32]/10"
             >
               FAQ
             </a>
             <a
               href="#booking"
               onClick={(e) => handleSectionLink(e, 'booking')}
-              className="mt-2 inline-flex items-center justify-center px-5 py-3 text-sm font-semibold text-white bg-[#B91C1C] hover:bg-[#DC2626] rounded-md transition-colors"
+              className="mt-2 inline-flex items-center justify-center px-5 py-3 text-base font-semibold text-white bg-[#B91C1C] hover:bg-[#DC2626] rounded-md transition-colors"
             >
               Book Musicians
             </a>

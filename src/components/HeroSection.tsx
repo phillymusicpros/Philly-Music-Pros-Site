@@ -18,7 +18,7 @@ export function HeroSection() {
 
             <h1
               className="font-display font-semibold text-[#FAF8F5] tracking-tight leading-[1.06] mb-6"
-              style={{ fontSize: 'clamp(2.4rem, 4.2vw, 3.95rem)', textWrap: 'balance' }}
+              style={{ fontSize: 'clamp(2.65rem, 4.6vw, 4.35rem)', textWrap: 'balance' }}
             >
               Momentous Music. For Life’s Defining Moments
             </h1>
@@ -33,7 +33,7 @@ export function HeroSection() {
 
               <div className="md:col-span-5 lg:col-span-1 violin-surface border border-[#C87D32]/25 rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-3.5">
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.12em] text-[#E29B4B] font-semibold">
+                  <p className="text-[13px] uppercase tracking-[0.12em] text-[#E29B4B] font-semibold">
                     Expansive Tri-State Reach
                   </p>
                   <p className="text-xs sm:text-sm text-[#FAF8F5]/90 mt-1 leading-snug">
@@ -41,7 +41,7 @@ export function HeroSection() {
                   </p>
                 </div>
                 <div className="sm:border-l sm:border-[#C87D32]/20 sm:pl-3.5 md:border-l-0 md:pl-0 md:border-t md:pt-3 lg:border-t-0 lg:pt-0 lg:border-l lg:pl-3.5">
-                  <p className="text-[11px] uppercase tracking-[0.12em] text-[#E29B4B] font-semibold">
+                  <p className="text-[13px] uppercase tracking-[0.12em] text-[#E29B4B] font-semibold">
                     Custom &amp; Standard Ensembles
                   </p>
                   <p className="text-xs sm:text-sm text-[#FAF8F5]/90 mt-1 leading-snug">

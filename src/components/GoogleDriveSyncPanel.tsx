@@ -429,7 +429,7 @@ export function GoogleDriveSyncPanel({
                       <FolderOpen className="w-4 h-4 text-[#E29B4B] shrink-0" aria-hidden="true" />
                       <span>{m.monthFolderName}</span>
                     </a>
-                    <span className="text-[11px] text-[#B8ACA2] tabular-nums shrink-0">
+                    <span className="text-[13px] text-[#B8ACA2] tabular-nums shrink-0">
                       {m.documentCount} {m.documentCount === 1 ? 'form' : 'forms'}
                     </span>
                   </div>
@@ -448,7 +448,7 @@ export function GoogleDriveSyncPanel({
                       <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
                     </a>
                   ) : (
-                    <p className="text-[11px] text-[#8E8278]">Monthly spreadsheet created on first synced booking</p>
+                    <p className="text-[13px] text-[#8E8278]">Monthly spreadsheet created on first synced booking</p>
                   )}
                 </div>
               ))}
@@ -478,7 +478,7 @@ export function GoogleDriveSyncPanel({
                     <p className="text-xs font-semibold text-[#FAF8F5]">
                       Booking Requests / <span className="text-[#E29B4B]">{group.folderName}</span>
                     </p>
-                    <p className="text-[11px] text-[#B8ACA2]">
+                    <p className="text-[13px] text-[#B8ACA2]">
                       Spreadsheet: {group.spreadsheetName}
                     </p>
                   </div>
@@ -506,7 +506,7 @@ export function GoogleDriveSyncPanel({
                         <p className="text-[#FAF8F5] font-medium truncate">
                           {rec.refCode} · {rec.fullName} — {rec.ensembleLabel}
                         </p>
-                        <p className="text-[11px] text-[#B8ACA2]">
+                        <p className="text-[13px] text-[#B8ACA2]">
                           Event Date: {rec.eventDate} · Est. ${rec.estimatedTotal.toLocaleString()}
                         </p>
                       </div>
@@ -514,7 +514,7 @@ export function GoogleDriveSyncPanel({
                       <div className="flex flex-wrap items-center gap-2 shrink-0">
                         {rec.driveSync ? (
                           <>
-                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#E29B4B]">
+                            <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[#E29B4B]">
                               <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                               Synced
                             </span>
@@ -522,7 +522,7 @@ export function GoogleDriveSyncPanel({
                               href={rec.driveSync.spreadsheetUrl}
                               target="_top"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#1A130F] border border-[#C87D32]/25 text-[11px] text-[#FAF8F5] hover:border-[#E29B4B]"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#1A130F] border border-[#C87D32]/25 text-[13px] text-[#FAF8F5] hover:border-[#E29B4B]"
                             >
                               <FileSpreadsheet className="w-3 h-3 text-[#E29B4B]" aria-hidden="true" />
                               Month Sheet
@@ -531,20 +531,20 @@ export function GoogleDriveSyncPanel({
                               href={rec.driveSync.documentUrl}
                               target="_top"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#1A130F] border border-[#C87D32]/25 text-[11px] text-[#FAF8F5] hover:border-[#E29B4B]"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#1A130F] border border-[#C87D32]/25 text-[13px] text-[#FAF8F5] hover:border-[#E29B4B]"
                             >
                               <FileText className="w-3 h-3 text-[#E29B4B]" aria-hidden="true" />
                               Form Doc
                             </a>
                           </>
                         ) : needsAuth ? (
-                          <span className="text-[11px] text-[#B8ACA2]">Sign in above to save to Google Drive</span>
+                          <span className="text-[13px] text-[#B8ACA2]">Sign in above to save to Google Drive</span>
                         ) : (
                           <button
                             type="button"
                             disabled={isSyncing}
                             onClick={() => onRequestSync([rec])}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#1D120E] border border-[#C87D32]/40 text-[11px] font-medium text-[#E29B4B] hover:text-[#FAF8F5] disabled:opacity-60"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#1D120E] border border-[#C87D32]/40 text-[13px] font-medium text-[#E29B4B] hover:text-[#FAF8F5] disabled:opacity-60"
                           >
                             <UploadCloud className="w-3 h-3" aria-hidden="true" />
                             Save to Drive

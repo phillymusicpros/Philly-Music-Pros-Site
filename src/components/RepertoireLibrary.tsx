@@ -795,7 +795,7 @@ export function RepertoireLibrary({
                 />
                 <span className="text-xs sm:text-sm font-medium text-[#FAF8F5]">
                   Request a Mixed-Genre Program
-                  <span className="block text-[11px] text-[#B8ACA2] font-normal mt-0.5">
+                  <span className="block text-[13px] text-[#B8ACA2] font-normal mt-0.5">
                     Includes classical + additional styles (syncs to booking form)
                   </span>
                 </span>
