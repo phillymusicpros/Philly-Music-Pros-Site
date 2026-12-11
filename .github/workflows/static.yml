@@ -28,6 +28,10 @@ jobs:
         run: npm install --legacy-peer-deps
       - name: Build
         run: npm run build
+      - name: Copy src/assets to dist
+        run: |
+          mkdir -p dist/src/assets
+          cp -r src/assets/* dist/src/assets/ 2>/dev/null || true
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
