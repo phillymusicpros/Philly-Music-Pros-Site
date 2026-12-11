@@ -1,5 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { User } from 'firebase/auth';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   Calendar,
@@ -7,43 +6,14 @@ import {
   Clock,
   Copy,
   ExternalLink,
-  FileSpreadsheet,
-  FolderOpen,
   Info,
   Mail,
   Minus,
   Plus,
-  UploadCloud,
   UserCheck,
   Users,
   X,
 } from 'lucide-react';
-import {
-  clearAccessToken,
-  getAccessToken,
-  googleSignIn,
-  initAuth,
-  logout,
-} from '../services/googleAuth';
-import {
-  DriveAuthExpiredError,
-  DriveWorkspaceOverview,
-  listDriveBookingOverview,
-  syncBookingRequestToGoogleDrive,
-} from '../services/googleDriveBookings';
-import {
-  BookingSubmissionRecord,
-  loadBookingSubmissions,
-  MonthOrganizationMode,
-  resolveBookingMonthInfo,
-  saveBookingSubmission,
-  updateBookingSubmissionSync,
-} from '../utils/bookingRecords';
-import {
-  DriveSyncConfirmModal,
-  GoogleDriveSyncPanel,
-  GoogleSignInButton,
-} from './GoogleDriveSyncPanel';
 import {
   AFM_LOCAL_77_WEBSITE_URL,
   AGMA_WEBSITE_URL,
@@ -184,119 +154,6 @@ export function BookingSection({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [copiedSummary, setCopiedSummary] = useState(false);
-
-  // Google Drive & Monthly Spreadsheet Integration State
-  const [driveUser, setDriveUser] = useState<User | null>(null);
-  const [needsAuth, setNeedsAuth] = useState(true);
-  const [isLoggingIn, setIsLoggingIn] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [syncError, setSyncError] = useState<string | null>(null);
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [isLoadingOverview, setIsLoadingOverview] = useState(false);
-  const [organizationMode, setOrganizationMode] = useState<MonthOrganizationMode>('submission');
-  const [submissions, setSubmissions] = useState<BookingSubmissionRecord[]>(() => loadBookingSubmissions());
-  const [driveOverview, setDriveOverview] = useState<DriveWorkspaceOverview | null>(null);
-  const [pendingConfirmRecords, setPendingConfirmRecords] = useState<BookingSubmissionRecord[]>([]);
-
-  const refreshDriveOverview = useCallback(async (explicitToken?: string) => {
-    const token = explicitToken || (await getAccessToken());
-    if (!token) {
-      setNeedsAuth(true);
-      return;
-    }
-    setIsLoadingOverview(true);
-    setSyncError(null);
-    try {
-      const overview = await listDriveBookingOverview(token);
-      setDriveOverview(overview);
-    } catch (err) {
-      if (err instanceof DriveAuthExpiredError) {
-        clearAccessToken();
-        setNeedsAuth(true);
-        setAuthError(err.message);
-      } else {
-        setSyncError(err instanceof Error ? err.message : 'Could not load Google Drive folders.');
-      }
-    } finally {
-      setIsLoadingOverview(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    const unsubscribe = initAuth(
-      (authedUser, token) => {
-        setDriveUser(authedUser);
-        setNeedsAuth(false);
-        setAuthError(null);
-        void refreshDriveOverview(token);
-      },
-      (existingUser) => {
-        setDriveUser(existingUser);
-        setNeedsAuth(true);
-      }
-    );
-    return unsubscribe;
-  }, [refreshDriveOverview]);
-
-  const handleGoogleSignIn = async () => {
-    setIsLoggingIn(true);
-    setAuthError(null);
-    setSyncError(null);
-    try {
-      const res = await googleSignIn();
-      if (res) {
-        setDriveUser(res.user);
-        setNeedsAuth(false);
-        await refreshDriveOverview(res.accessToken);
-      }
-    } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Google sign-in failed.');
-    } finally {
-      setIsLoggingIn(false);
-    }
-  };
-
-  const handleGoogleSignOut = async () => {
-    await logout();
-    setDriveUser(null);
-    setNeedsAuth(true);
-    setDriveOverview(null);
-  };
-
-  const handleConfirmDriveSync = async () => {
-    if (pendingConfirmRecords.length === 0) return;
-    const token = await getAccessToken();
-    if (!token) {
-      setPendingConfirmRecords([]);
-      setNeedsAuth(true);
-      setAuthError('Please sign in with Google to save booking requests to Google Drive.');
-      return;
-    }
-
-    setIsSyncing(true);
-    setSyncError(null);
-    try {
-      let latestList = submissions;
-      for (const rec of pendingConfirmRecords) {
-        const driveSync = await syncBookingRequestToGoogleDrive(token, rec, organizationMode);
-        latestList = updateBookingSubmissionSync(rec.refCode, driveSync);
-      }
-      setSubmissions(latestList);
-      setPendingConfirmRecords([]);
-      await refreshDriveOverview(token);
-    } catch (err) {
-      if (err instanceof DriveAuthExpiredError) {
-        clearAccessToken();
-        setNeedsAuth(true);
-        setAuthError(err.message);
-      } else {
-        setSyncError(err instanceof Error ? err.message : 'Failed to save booking requests to Google Drive.');
-      }
-      setPendingConfirmRecords([]);
-    } finally {
-      setIsSyncing(false);
-    }
-  };
 
   const ensembleConfig = useMemo(
     () => PROGRAM_ENSEMBLES.find((e) => e.id === selectedBookingEnsembleId) || PROGRAM_ENSEMBLES[0],
@@ -670,47 +527,54 @@ export function BookingSection({
             .join('; ')
         : 'None ($0)';
 
-    const record: BookingSubmissionRecord = {
-      refCode,
-      submittedAtIso: new Date().toISOString(),
-      fullName: fullName.trim(),
-      email: email.trim(),
-      phone: phone.trim(),
-      eventType,
-      eventDate,
-      regionLabel: region.label,
-      venueName: venueName.trim(),
-      ensembleLabel: effectiveEnsemblePricing.label,
-      instrumentation: effectiveEnsemblePricing.instrumentation,
-      hours,
-      outdoorLargeEvent,
-      baseRate: estimate.base,
-      extraHoursCost: estimate.extraHoursCost,
-      cartageFee: estimate.cartage,
-      cartageDetail: byoCartageDetail,
-      travelFee: estimate.travel,
-      estimatedTotal: estimate.total,
-      noticeModeLabel: noticeEval.repertoireModeLabel,
-      requestedMusicianText: requestedMusician
-        ? `${requestedMusician.name} (${requestedMusician.instruments})`
-        : '',
-      requestMixedGenre,
-      mixedGenreStyles: [...mixedGenreStyles],
-      repertoireSelections: songs,
-      customSong: customSong.trim(),
-      notes: notes.trim(),
-      additionalComments: additionalComments.trim(),
-      formattedSummary: summaryText,
-    };
+    // Silent background submission to owner's private Google Apps Script receiver (if configured)
+    const scriptWebhookUrl = (import.meta.env.VITE_GOOGLE_SCRIPT_URL as string | undefined)?.trim();
+    if (scriptWebhookUrl) {
+      const payload = {
+        refCode,
+        submittedAtIso: new Date().toISOString(),
+        fullName: fullName.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        eventType,
+        eventDate,
+        regionLabel: region.label,
+        venueName: venueName.trim(),
+        ensembleLabel: effectiveEnsemblePricing.label,
+        instrumentation: effectiveEnsemblePricing.instrumentation,
+        hours,
+        outdoorLargeEvent,
+        baseRate: estimate.base,
+        extraHoursCost: estimate.extraHoursCost,
+        cartageFee: estimate.cartage,
+        cartageDetail: byoCartageDetail,
+        travelFee: estimate.travel,
+        estimatedTotal: estimate.total,
+        noticeModeLabel: noticeEval.repertoireModeLabel,
+        requestedMusicianText: requestedMusician
+          ? `${requestedMusician.name} (${requestedMusician.instruments})`
+          : '',
+        requestMixedGenre,
+        mixedGenreStyles: [...mixedGenreStyles],
+        repertoireSelections: songs,
+        customSong: customSong.trim(),
+        notes: notes.trim(),
+        additionalComments: additionalComments.trim(),
+        formattedSummary: summaryText,
+      };
 
-    const updatedSubmissions = saveBookingSubmission(record);
-    setSubmissions(updatedSubmissions);
+      void fetch(scriptWebhookUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+      }).catch(() => {
+        // Do not block the client confirmation receipt if background webhook is unavailable
+      });
+    }
+
     setSubmittedRef(refCode);
     setCopiedSummary(false);
-
-    if (!needsAuth) {
-      setPendingConfirmRecords([record]);
-    }
   };
 
   const handleCopySummary = async () => {
@@ -1493,83 +1357,6 @@ export function BookingSection({
                     Edit Details
                   </button>
                 </div>
-
-                {/* Google Drive Folder & Monthly Spreadsheet Status Box */}
-                {(() => {
-                  const activeRec = submissions.find((s) => s.refCode === submittedRef);
-                  if (!activeRec) return null;
-                  const targetMonth = resolveBookingMonthInfo(activeRec, organizationMode);
-                  return (
-                    <div className="mt-6 bg-[#090707] border border-[#C87D32]/30 rounded-lg p-4 sm:p-5 space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-xs uppercase tracking-wider text-[#E29B4B] font-semibold">
-                          Google Drive Archive · Booking Requests / {targetMonth.folderName}
-                        </p>
-                      </div>
-
-                      {activeRec.driveSync ? (
-                        <div className="space-y-2.5">
-                          <p className="text-xs text-[#FAF8F5]/90 flex items-center gap-1.5">
-                            <CheckCircle2 className="w-4 h-4 text-[#E29B4B] shrink-0" aria-hidden="true" />
-                            Saved to Google Drive folder <strong>{activeRec.driveSync.monthFolderName}</strong> and
-                            added to monthly spreadsheet <strong>{activeRec.driveSync.spreadsheetName}</strong>.
-                          </p>
-                          <div className="flex flex-wrap gap-2.5">
-                            <a
-                              href={activeRec.driveSync.monthFolderUrl}
-                              target="_top"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#FAF8F5] bg-[#1A130F] border border-[#C87D32]/35 hover:border-[#E29B4B] rounded-md"
-                            >
-                              <FolderOpen className="w-3.5 h-3.5 text-[#E29B4B]" aria-hidden="true" />
-                              Open Month Folder
-                              <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                            </a>
-                            <a
-                              href={activeRec.driveSync.spreadsheetUrl}
-                              target="_top"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#B91C1C] hover:bg-[#DC2626] rounded-md"
-                            >
-                              <FileSpreadsheet className="w-3.5 h-3.5" aria-hidden="true" />
-                              Open Monthly Spreadsheet
-                              <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                            </a>
-                          </div>
-                        </div>
-                      ) : needsAuth ? (
-                        <div className="space-y-3">
-                          <p className="text-xs text-[#C9BEB4] leading-relaxed">
-                            Your booking request is queued for <strong className="text-[#FAF8F5]">{targetMonth.folderName}</strong>.
-                            Sign in with Google to save this request to the <strong className="text-[#FAF8F5]">Booking Requests</strong>{' '}
-                            Google Drive folder and append it to <strong className="text-[#FAF8F5]">{targetMonth.spreadsheetName}</strong>.
-                          </p>
-                          <GoogleSignInButton
-                            onClick={handleGoogleSignIn}
-                            disabled={isLoggingIn}
-                            label={isLoggingIn ? 'Signing in...' : 'Sign in with Google'}
-                          />
-                        </div>
-                      ) : (
-                        <div className="space-y-3">
-                          <p className="text-xs text-[#C9BEB4] leading-relaxed">
-                            Ready to save to Google Drive inside <strong className="text-[#FAF8F5]">Booking Requests / {targetMonth.folderName}</strong>{' '}
-                            and populate <strong className="text-[#FAF8F5]">{targetMonth.spreadsheetName}</strong>.
-                          </p>
-                          <button
-                            type="button"
-                            disabled={isSyncing}
-                            onClick={() => setPendingConfirmRecords([activeRec])}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#B91C1C] hover:bg-[#DC2626] rounded-md transition-colors disabled:opacity-60"
-                          >
-                            <UploadCloud className="w-4 h-4" aria-hidden="true" />
-                            Save Request to Google Drive &amp; Monthly Sheet
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })()}
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate className="space-y-5">
@@ -1964,38 +1751,7 @@ export function BookingSection({
             )}
           </div>
         </div>
-
-        <GoogleDriveSyncPanel
-          user={driveUser}
-          needsAuth={needsAuth}
-          isLoggingIn={isLoggingIn}
-          authError={authError}
-          syncError={syncError}
-          isSyncing={isSyncing}
-          isLoadingOverview={isLoadingOverview}
-          organizationMode={organizationMode}
-          onChangeOrganizationMode={setOrganizationMode}
-          submissions={submissions}
-          driveOverview={driveOverview}
-          onSignIn={handleGoogleSignIn}
-          onSignOut={handleGoogleSignOut}
-          onRefreshOverview={() => {
-            void refreshDriveOverview();
-          }}
-          onRequestSync={(records) => setPendingConfirmRecords(records)}
-        />
       </div>
-
-      {/* Mandatory Confirmation Dialog Before Mutating Google Drive / Spreadsheets */}
-      <DriveSyncConfirmModal
-        records={pendingConfirmRecords}
-        organizationMode={organizationMode}
-        isSyncing={isSyncing}
-        onConfirm={() => {
-          void handleConfirmDriveSync();
-        }}
-        onCancel={() => setPendingConfirmRecords([])}
-      />
 
       {/* Pop-Up 1: Mandatory Breaks for Instrumentalists (AFM Local 77-274) */}
       {activeBreakPopup === 'instrumentalists' && (
