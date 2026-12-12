@@ -60,12 +60,15 @@ const DISCIPLINES: Array<'All' | Discipline> = ['All', 'Strings', 'Brass', 'Clas
 const CATEGORIES: Array<'All' | RepertoirePiece['category']> = [
   'All',
   'Baroque & Ceremonial',
-  'Classical & Chamber',
-  'Sacred Arias & Choral',
+  'Renaissance Sacred & Madrigals',
+  'Classical & Romantic Choral / Chamber',
+  '20th-Century & Contemporary Choral',
+  'Folk, Musical Theatre & Pop Choral',
   'Opera',
 ];
 
 type VocalQuartetPianoSubFilter = 'all' | 'operatic' | 'choral';
+type AccompanimentFilter = 'all' | 'a-cappella' | 'accompanied';
 
 export function RepertoireLibrary({
   programPathway,
@@ -93,6 +96,7 @@ export function RepertoireLibrary({
 }: RepertoireLibraryProps) {
   const [activeDiscipline, setActiveDiscipline] = useState<'All' | Discipline>('All');
   const [activeCategory, setActiveCategory] = useState<'All' | RepertoirePiece['category']>('All');
+  const [activeScoringFilter, setActiveScoringFilter] = useState<AccompanimentFilter>('all');
   const [vocalQuartetSubFilter, setVocalQuartetSubFilter] = useState<VocalQuartetPianoSubFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [showAllDespitePathway, setShowAllDespitePathway] = useState(false);
@@ -129,12 +133,12 @@ export function RepertoireLibrary({
           selectedBookingEnsembleId === 'vocal-quartet-piano' &&
           vocalQuartetSubFilter !== 'all'
         ) {
-          if (vocalQuartetSubFilter === 'operatic' && item.vocalFormatTag !== 'Operatic Quartet · Accompanied') {
+          if (vocalQuartetSubFilter === 'operatic' && item.vocalFormatTag !== 'Operatic Quartet · Needs Piano') {
             return false;
           }
           if (
             vocalQuartetSubFilter === 'choral' &&
-            item.vocalFormatTag === 'Operatic Quartet · Accompanied'
+            item.vocalFormatTag === 'Operatic Quartet · Needs Piano'
           ) {
             return false;
           }
@@ -143,17 +147,28 @@ export function RepertoireLibrary({
 
       const matchesDiscipline = activeDiscipline === 'All' || item.discipline === activeDiscipline;
       const matchesCat = activeCategory === 'All' || item.category === activeCategory;
+      const matchesScoring =
+        activeScoringFilter === 'all' ||
+        (activeScoringFilter === 'a-cappella' &&
+          (item.accompanimentRequirement === 'a-cappella' ||
+            item.accompanimentRequirement === 'piano-or-organ-optional')) ||
+        (activeScoringFilter === 'accompanied' && item.accompanimentRequirement === 'piano-or-organ-required');
       const matchesQuery =
         !q ||
         item.title.toLowerCase().includes(q) ||
         item.composerOrArtist.toLowerCase().includes(q) ||
         item.moment.toLowerCase().includes(q) ||
-        item.ensembles.toLowerCase().includes(q);
-      return matchesDiscipline && matchesCat && matchesQuery;
+        item.ensembles.toLowerCase().includes(q) ||
+        (item.eraLabel && item.eraLabel.toLowerCase().includes(q)) ||
+        (item.vocalFormatTag && item.vocalFormatTag.toLowerCase().includes(q)) ||
+        (item.accompanimentNote && item.accompanimentNote.toLowerCase().includes(q)) ||
+        (item.voiceCountNote && item.voiceCountNote.toLowerCase().includes(q));
+      return matchesDiscipline && matchesCat && matchesScoring && matchesQuery;
     });
   }, [
     activeDiscipline,
     activeCategory,
+    activeScoringFilter,
     searchQuery,
     programPathway,
     selectedBookingEnsembleId,
@@ -291,9 +306,9 @@ export function RepertoireLibrary({
                 </span>
               </div>
               <p className="text-xs text-[#B8ACA2] leading-relaxed">
-                Vocalist &amp; Piano, Vocal Duo &amp; Piano, Vocal Quartet &amp; Piano (6 operatic + 6 4-part works),
-                Unaccompanied Trio (Soprano, Mezzo &amp; Male Voice), Strictly 4-Part Unaccompanied Quartet (10 works),
-                or À La Carte Singers up to 8.
+                Vocalist &amp; Piano, Vocal Duo &amp; Piano, Vocal Quartet &amp; Piano (Operatic Quartets &amp; 4-Part
+                Accompanied Choral), Unaccompanied Trio (3 Voices), Strictly 4-Part Unaccompanied Quartet (Zero Splits),
+                Unaccompanied Quintet (5 Voices), Larger A Cappella Ensemble (5–8 Singers), or Build-Your-Own Choir.
               </p>
             </button>
           </div>
@@ -341,7 +356,7 @@ export function RepertoireLibrary({
                 })}
               </div>
 
-              {/* Vocal Quartet & Piano Sub-Filter (6 Operatic Quartets vs 6 Strictly 4-Part Choral/Ensemble) */}
+              {/* Vocal Quartet & Piano Sub-Filter (Operatic Quartets vs Accompanied/Eligible 4-Part Choral) */}
               {programPathway === 'vocal' &&
                 selectedBookingEnsembleId === 'vocal-quartet-piano' &&
                 !showAllDespitePathway && (
@@ -350,9 +365,9 @@ export function RepertoireLibrary({
                       Vocal Quartet &amp; Piano Program Type:
                     </span>
                     {[
-                      { id: 'all', label: 'All 12 Quartets (6 Operatic + 6 4-Part Choral/Ensemble)' },
-                      { id: 'operatic', label: '6 Most Popular Operatic Quartets (Accompanied)' },
-                      { id: 'choral', label: '6 Most Popular Strictly 4-Part Choral / Ensemble Works' },
+                      { id: 'all', label: 'All Quartet & Piano Works (Operatic & 4-Part Choral)' },
+                      { id: 'operatic', label: 'Operatic Quartets (Needs Piano)' },
+                      { id: 'choral', label: '4-Part Choral & Chamber Works (Accompanied & A Cappella Eligible)' },
                     ].map((opt) => (
                       <button
                         key={opt.id}
@@ -430,6 +445,17 @@ export function RepertoireLibrary({
                           Yes — Add Singers À La Carte (5–8 Singers)
                         </button>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowAllDespitePathway(false);
+                          setActiveDiscipline('Classical Voice');
+                          onSelectBookingEnsemble('build-your-own');
+                        }}
+                        className="px-3.5 py-2 text-xs font-medium bg-[#0D0A08] hover:bg-[#1D1510] text-[#E29B4B] border border-[#C87D32]/30 rounded-md transition-colors whitespace-nowrap"
+                      >
+                        9-Voice Allegri, Larger Accompanied &amp; Stage Choir (Build-Your-Own)
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -439,7 +465,7 @@ export function RepertoireLibrary({
                 <p className="text-xs text-[#B8ACA2] mt-3 flex flex-wrap items-center gap-2">
                   <Music2 className="w-3.5 h-3.5 text-[#E29B4B] shrink-0" aria-hidden="true" />
                   <span>
-                    Showing samples for <strong className="text-[#FAF8F5]">{activeEnsembleConfig.name}</strong> (
+                    Showing repertoire for <strong className="text-[#FAF8F5]">{activeEnsembleConfig.name}</strong> (
                     {activeEnsembleConfig.instrumentation}). Want a custom instrumental/vocal mix up to 12 musicians?{' '}
                     <a
                       href="#booking"
@@ -452,6 +478,24 @@ export function RepertoireLibrary({
                   </span>
                 </p>
               )}
+            </div>
+          )}
+
+          {programPathway === 'custom' && (
+            <div className="mt-5 pt-4 border-t border-[#C87D32]/20 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-[#C9BEB4] flex items-center gap-2">
+                <Music2 className="w-3.5 h-3.5 text-[#E29B4B] shrink-0" aria-hidden="true" />
+                <span>
+                  Viewing repertoire compatible with <strong className="text-[#FAF8F5]">Build-Your-Own Custom Ensembles</strong>{' '}
+                  (including 9-voice double choir, larger accompanied choral works with organ/piano, and stage/pop SATB + soloists).
+                </span>
+              </p>
+              <a
+                href="#booking"
+                className="text-xs font-semibold text-[#E29B4B] hover:text-[#FAF8F5] underline underline-offset-4 whitespace-nowrap"
+              >
+                Configure Musicians in Booking Form
+              </a>
             </div>
           )}
         </div>
@@ -545,10 +589,40 @@ export function RepertoireLibrary({
                       : 'border-[#C87D32]/15 bg-[#0D0A08] text-[#B8ACA2] hover:text-[#FAF8F5]'
                   }`}
                 >
-                  {category === 'All' ? 'All Classical Styles' : category}
+                  {category === 'All' ? 'All Eras & Styles' : category}
                 </button>
               );
             })}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs text-[#B8ACA2] mr-1 font-medium">Accompaniment Filter:</span>
+              {[
+                { id: 'all', label: 'All Scoring' },
+                { id: 'a-cappella', label: 'A Cappella (Unaccompanied)' },
+                { id: 'accompanied', label: 'Needs Piano or Organ' },
+              ].map((opt) => {
+                const isSelected = activeScoringFilter === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setActiveScoringFilter(opt.id as AccompanimentFilter)}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] ${
+                      isSelected
+                        ? 'border-[#DC2626] bg-[#1D120E] text-[#FAF8F5]'
+                        : 'border-[#C87D32]/15 bg-[#0D0A08] text-[#B8ACA2] hover:text-[#FAF8F5]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+            <span className="text-xs text-[#B8ACA2] tabular-nums">
+              {filteredPieces.length} {filteredPieces.length === 1 ? 'work' : 'works'} shown
+            </span>
           </div>
         </div>
 
@@ -558,8 +632,8 @@ export function RepertoireLibrary({
             <div className="p-10 text-center">
               <p className="font-display text-2xl text-[#FAF8F5] mb-2">No matching classical works found</p>
               <p className="text-sm text-[#B8ACA2] mb-4">
-                Try clearing your style filter, toggling “Show full library temporarily”, or requesting a custom work in
-                your booking quote.
+                Try clearing your style or accompaniment filter, toggling “Show full library temporarily”, or requesting
+                a custom work in your booking quote.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <button
@@ -567,6 +641,7 @@ export function RepertoireLibrary({
                   onClick={() => {
                     setActiveDiscipline('All');
                     setActiveCategory('All');
+                    setActiveScoringFilter('all');
                     setVocalQuartetSubFilter('all');
                     setSearchQuery('');
                     setShowAllDespitePathway(true);
@@ -609,7 +684,7 @@ export function RepertoireLibrary({
                             <span className="text-xs text-[#C9BEB4]">· {piece.eraLabel}</span>
                           )}
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#B8ACA2] mt-1">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#B8ACA2] mt-1.5">
                           <span>{piece.discipline}</span>
                           <span aria-hidden="true">·</span>
                           <span>{piece.category}</span>
@@ -622,22 +697,68 @@ export function RepertoireLibrary({
                           <span aria-hidden="true">·</span>
                           <span>{piece.moment}</span>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#8E8278] mt-1">
+
+                        {(piece.accompanimentNote || piece.voiceCountNote) && (
+                          <div className="flex flex-wrap items-center gap-2 mt-2">
+                            {piece.accompanimentNote && (
+                              <span
+                                className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded border ${
+                                  piece.accompanimentRequirement === 'piano-or-organ-required'
+                                    ? 'bg-[#22150D] border-[#C87D32]/50 text-[#F3B363]'
+                                    : 'bg-[#14110F] border-[#C87D32]/25 text-[#FAF8F5]'
+                                }`}
+                              >
+                                {piece.accompanimentNote}
+                              </span>
+                            )}
+                            {piece.voiceCountNote && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded border border-[#C87D32]/25 bg-[#120D0A] text-[#E29B4B]">
+                                <Users className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                {piece.voiceCountNote}
+                              </span>
+                            )}
+                          </div>
+                        )}
+
+                        {selectedBookingEnsembleId === 'larger-vocal-ensemble' &&
+                          !showAllDespitePathway &&
+                          piece.minSingers !== undefined &&
+                          largerVocalSingerCount < piece.minSingers && (
+                            <div className="mt-2 inline-flex flex-wrap items-center gap-2.5 px-2.5 py-1 rounded border border-[#DC2626]/50 bg-[#1D0F0D] text-xs text-[#FCA5A5]">
+                              <span>
+                                Requires <strong>{piece.minSingers} singers minimum</strong> (currently set to{' '}
+                                {largerVocalSingerCount} singers above).
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => onChangeLargerVocalSingerCount(piece.minSingers!)}
+                                className="font-semibold text-[#FAF8F5] underline underline-offset-2 hover:text-[#E29B4B]"
+                              >
+                                Set to {piece.minSingers} Singers
+                              </button>
+                            </div>
+                          )}
+
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#8E8278] mt-1.5">
                           <span>{piece.ensembles}</span>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#8E8278] mt-1">
-                          <span>Sample: {piece.audioCredit}</span>
-                          <a
-                            href={piece.sourcePageUrl}
-                            target="_top"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[#C9BEB4] hover:text-[#E29B4B]"
-                            title={`Open public recording source for ${piece.title}`}
-                          >
-                            Recording Source
-                            <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                          </a>
-                        </div>
+                        {(piece.audioCredit || piece.sourcePageUrl) && (
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-[#8E8278] mt-1">
+                            {piece.audioCredit && <span>Sample: {piece.audioCredit}</span>}
+                            {piece.sourcePageUrl && (
+                              <a
+                                href={piece.sourcePageUrl}
+                                target="_top"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-[#C9BEB4] hover:text-[#E29B4B]"
+                                title={`Open public recording source for ${piece.title}`}
+                              >
+                                Recording Source
+                                <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                              </a>
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between lg:justify-end gap-3 shrink-0">
